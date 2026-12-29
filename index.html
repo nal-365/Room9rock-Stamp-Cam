@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Room9rock Stamp Cam — 방구석 타임스탬프 카메라</title>
+<meta name="description" content="사진에 날짜·시간 스탬프를 찍어 주는 방구석 타임스탬프 카메라. 홈 화면에 추가해 앱처럼 쓰세요.">
+<meta name="theme-color" content="#F6F0E1">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stamp Cam">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-mode="camera" data-camera="starting" data-photo="0" data-style="basic" data-variant="modern" data-position="bl" data-size="md" data-color="white" data-ratio="3:4" data-seconds="0" data-shadow="1" data-badge="1" data-custom="0" data-mini="star">
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="icons/icon-192.png" width="38" height="38" alt="">
+      <div class="brand-text">
+        <h1>Room9rock <span>Stamp Cam</span></h1>
+        <p>방구석 타임스탬프 카메라</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="helpBtn" type="button" aria-label="홈 화면에 추가하는 방법">?</button>
+  </header>
+
+  <main class="layout">
+    <section class="capture-col" aria-label="카메라">
+      <div class="seg mode-tabs" id="modeTabs" role="tablist" aria-label="입력 방식">
+        <button type="button" class="mode-tab" role="tab" data-mode="camera" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.3h2.3l1.4-2h8.2l1.4 2h2.3a1.6 1.6 0 0 1 1.6 1.6v8.2a1.6 1.6 0 0 1-1.6 1.6H4.2a1.6 1.6 0 0 1-1.6-1.6v-8.2a1.6 1.6 0 0 1 1.6-1.6Z"/><circle cx="12" cy="13.6" r="3.4"/></svg>카메라</button>
+        <button type="button" class="mode-tab" role="tab" data-mode="photo" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.4" cy="9.6" r="1.5"/><path d="m4.2 17.4 4.8-4.7 3.5 3.3 2.6-2.4 4.7 4"/></svg>사진 불러오기</button>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <video id="video" playsinline autoplay muted aria-label="카메라 미리보기"></video>
+          <img id="photo" alt="불러온 사진 미리보기" hidden>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <span class="live-badge" id="liveBadge" hidden><i aria-hidden="true"></i>LIVE</span>
+
+          <div class="stage-note" id="camLoading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>카메라를 준비하고 있어요…</p>
+          </div>
+
+          <div class="stage-note cam-error" id="camError" hidden>
+            <div class="cam-error-icon" aria-hidden="true">📷</div>
+            <strong id="camErrorTitle">카메라를 열지 못했어요</strong>
+            <p id="camErrorDesc"></p>
+            <div class="cam-error-actions">
+              <button type="button" class="btn btn-light" id="retryCamBtn">다시 시도</button>
+              <button type="button" class="btn btn-light" id="fallbackPhotoBtn">사진 불러오기로 전환</button>
+            </div>
+          </div>
+
+          <div class="upload-empty" id="uploadEmpty" hidden>
+            <div class="upload-emoji" aria-hidden="true">🌤️</div>
+            <strong>사진을 골라 스탬프를 찍어 보세요</strong>
+            <p>갤러리 사진이면 날짜·시간을 직접 바꿀 수 있어요</p>
+            <button type="button" class="btn btn-primary btn-lg" id="pickBigBtn">사진 선택하기</button>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+
+      <div class="style-switch seg" id="styleSwitch" role="group" aria-label="스탬프 스타일">
+        <button type="button" data-style="basic" aria-pressed="true">📅 기본형</button>
+        <button type="button" data-style="cozy" aria-pressed="false">🐹 감성형</button>
+      </div>
+
+      <div class="variant-row" id="variantRow">
+        <div class="chip-row" id="basicVariants" role="group" aria-label="기본형 스타일">
+          <button type="button" class="chip" data-variant="modern" aria-pressed="true">모던 클린</button>
+          <button type="button" class="chip" data-variant="film" aria-pressed="false">레트로 필름</button>
+        </div>
+        <div class="chip-row" id="cozyMinis" role="group" aria-label="미니 스탬프" hidden>
+          <button type="button" class="chip" data-mini="star" aria-pressed="true">⭐ 별</button>
+          <button type="button" class="chip" data-mini="moon" aria-pressed="false">🌙 달</button>
+          <button type="button" class="chip" data-mini="paw" aria-pressed="false">🐾 발자국</button>
+          <button type="button" class="chip" data-mini="heart" aria-pressed="false">♥ 하트</button>
+          <button type="button" class="chip" data-mini="clover" aria-pressed="false">🍀 네잎</button>
+          <button type="button" class="chip" data-mini="none" aria-pressed="false">없음</button>
+        </div>
+      </div>
+
+      <div class="shoot-row">
+        <button type="button" class="round-btn" id="pickBtn" aria-label="사진 불러오기"><svg class="ico" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.4" cy="9.6" r="1.5"/><path d="m4.2 17.4 4.8-4.7 3.5 3.3 2.6-2.4 4.7 4"/></svg></button>
+        <button type="button" class="shutter-btn" id="shutterBtn" aria-label="사진 찍기" disabled><span class="shutter-core"><span id="shutterIcon" aria-hidden="true">✨</span></span></button>
+        <button type="button" class="round-btn" id="flipBtn" aria-label="전면·후면 카메라 전환"><svg class="ico" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 9.4A7.6 7.6 0 0 1 18 6.9"/><path d="M18 3.4V7h-3.6"/><path d="M19.4 14.6A7.6 7.6 0 0 1 6 17.1"/><path d="M6 20.6V17h3.6"/></svg></button>
+      </div>
+
+      <button type="button" class="options-open" id="optionsOpenBtn" aria-controls="optionsPanel" aria-expanded="false">
+        <span>🎨 스탬프 꾸미기</span>
+        <span class="options-sum" id="optionsSummary">좌하 · 중간 · 화이트</span>
+        <span class="chev" aria-hidden="true">⌃</span>
+      </button>
+    </section>
+
+    <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+
+    <aside class="panel" id="optionsPanel" aria-label="스탬프 꾸미기">
+      <div class="panel-handle" aria-hidden="true"></div>
+      <div class="panel-head">
+        <h2>스탬프 꾸미기</h2>
+        <button type="button" class="icon-btn" id="panelCloseBtn" aria-label="설정 닫기">✕</button>
+      </div>
+      <div class="panel-body">
+
+        <section class="opt">
+          <h3>위치</h3>
+          <div class="pos-grid" id="positionGroup" role="group" aria-label="스탬프 위치">
+            <button type="button" class="opt-btn" data-position="tl" aria-pressed="false"><span class="pos-ico" aria-hidden="true">↖</span>좌상</button>
+            <button type="button" class="opt-btn" data-position="tr" aria-pressed="false"><span class="pos-ico" aria-hidden="true">↗</span>우상</button>
+            <button type="button" class="opt-btn" data-position="bl" aria-pressed="true"><span class="pos-ico" aria-hidden="true">↙</span>좌하</button>
+            <button type="button" class="opt-btn" data-position="br" aria-pressed="false"><span class="pos-ico" aria-hidden="true">↘</span>우하</button>
+            <button type="button" class="opt-btn" data-position="bc" aria-pressed="false"><span class="pos-ico" aria-hidden="true">⤓</span>중앙하</button>
+          </div>
+        </section>
+
+        <div class="opt-pair">
+          <section class="opt">
+            <h3>크기</h3>
+            <div class="seg three" id="sizeGroup" role="group" aria-label="스탬프 크기">
+              <button type="button" data-size="sm" aria-pressed="false">소</button>
+              <button type="button" data-size="md" aria-pressed="true">중</button>
+              <button type="button" data-size="lg" aria-pressed="false">대</button>
+            </div>
+          </section>
+
+          <section class="opt">
+            <h3>촬영 비율</h3>
+            <div class="seg three" id="ratioGroup" role="group" aria-label="사진 비율">
+              <button type="button" data-ratio="3:4" aria-pressed="true">3:4</button>
+              <button type="button" data-ratio="1:1" aria-pressed="false">1:1</button>
+              <button type="button" data-ratio="9:16" aria-pressed="false">9:16</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="opt">
+          <h3>색상</h3>
+          <div class="color-grid" id="colorGroup" role="group" aria-label="스탬프 색상">
+            <button type="button" class="color-btn" data-color="white" aria-pressed="true"><i class="sw sw-white" aria-hidden="true"></i>화이트</button>
+            <button type="button" class="color-btn" data-color="cream" aria-pressed="false"><i class="sw sw-cream" aria-hidden="true"></i>크림</button>
+            <button type="button" class="color-btn" data-color="orange" aria-pressed="false"><i class="sw sw-orange" aria-hidden="true"></i>필름 오렌지</button>
+            <button type="button" class="color-btn" data-color="black" aria-pressed="false"><i class="sw sw-black" aria-hidden="true"></i>블랙</button>
+          </div>
+        </section>
+
+        <section class="opt">
+          <h3>표시</h3>
+          <div class="toggle-row">
+            <button type="button" class="toggle-chip" id="shadowToggle" aria-pressed="true">그림자</button>
+            <button type="button" class="toggle-chip" id="badgeToggle" aria-pressed="true">반투명 배지</button>
+            <button type="button" class="toggle-chip" id="secondsToggle" aria-pressed="false">초(:SS) 표시</button>
+          </div>
+        </section>
+
+        <section class="opt">
+          <h3>날짜 · 시간</h3>
+          <button type="button" class="toggle-chip wide" id="customDateToggle" aria-pressed="false">🕒 직접 지정</button>
+          <div class="dt-row">
+            <label class="dt-field">날짜<input type="date" id="dateInput" disabled></label>
+            <label class="dt-field">시간<input type="time" id="timeInput" disabled></label>
+          </div>
+          <button type="button" class="ghost-btn" id="nowBtn" hidden>지금 시각으로 되돌리기</button>
+        </section>
+
+        <section class="opt">
+          <h3>캐릭터 스티커 <span class="opt-hint">감성형에 함께 찍혀요</span></h3>
+          <div class="char-row">
+            <div class="char-preview" id="charPreviewBox">
+              <span class="char-empty" id="charEmpty" aria-hidden="true">🐹</span>
+              <img id="charPreview" alt="내 캐릭터 스티커 미리보기" hidden>
+            </div>
+            <div class="char-text">
+              <span id="charName">아직 올린 스티커가 없어요</span>
+              <span class="char-sub">투명 PNG를 올리면 타임스탬프 옆에 붙어요</span>
+            </div>
+          </div>
+          <div class="char-actions">
+            <button type="button" class="btn btn-paper" id="charPickBtn">캐릭터 PNG 올리기</button>
+            <button type="button" class="btn btn-ghost" id="charRemoveBtn" hidden>빼기</button>
+          </div>
+          <input type="file" id="charInput" accept="image/png,image/webp,image/jpeg" hidden>
+        </section>
+
+        <section class="opt" id="cameraSection">
+          <h3>카메라</h3>
+          <div class="seg two" id="facingGroup" role="group" aria-label="카메라 방향">
+            <button type="button" data-facing="environment" aria-pressed="true">후면</button>
+            <button type="button" data-facing="user" aria-pressed="false">전면</button>
+          </div>
+          <button type="button" class="toggle-chip wide" id="mirrorToggle" aria-pressed="true" disabled>🪞 전면 미러링</button>
+        </section>
+
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay result-overlay" id="resultOverlay" hidden>
+  <div class="result-sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <button type="button" class="icon-btn result-close" id="resultCloseBtn" aria-label="닫기">✕</button>
+    <h2 id="resultTitle">✨ 스탬프 완성!</h2>
+    <p class="result-sub" id="resultHint">이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 저장하세요</p>
+    <div class="result-stage"><img id="resultImg" alt="스탬프가 찍힌 완성 사진"></div>
+    <p class="result-meta" id="resultMeta"></p>
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary btn-lg" id="shareBtn">📤 공유 · 사진첩에 저장</button>
+      <div class="result-row">
+        <button type="button" class="btn btn-paper" id="savePngBtn">PNG 저장</button>
+        <button type="button" class="btn btn-paper" id="saveJpgBtn">JPG 저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="helpOverlay" hidden>
+  <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button type="button" class="icon-btn result-close" id="helpCloseBtn" aria-label="닫기">✕</button>
+    <h2 id="helpTitle">📲 홈 화면에 추가하기</h2>
+    <ol class="help-steps">
+      <li><b>아이폰 사파리</b>에서 이 페이지를 엽니다.</li>
+      <li>하단 가운데의 <b>공유 버튼</b>을 누릅니다.</li>
+      <li><b>홈 화면에 추가</b>를 누르고 오른쪽 위 <b>추가</b>를 누릅니다.</li>
+      <li>홈 화면의 <b>Stamp Cam</b> 아이콘으로 열면 카메라처럼 바로 쓸 수 있어요.</li>
+    </ol>
+    <p class="help-note">사진은 기기 밖으로 나가지 않고, 스탬프 합성은 이 브라우저 안에서만 이뤄져요.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
