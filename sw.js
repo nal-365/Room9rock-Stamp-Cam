@@ -1,5 +1,5 @@
 /* Room9rock Stamp Cam service worker — 앱 껍데기 오프라인 캐시 */
-const CACHE = 'r9sc-v1';
+const CACHE = 'r9sc-v2';
 const SHELL = [
   './',
   './index.html',

@@ -6,7 +6,7 @@
   const K_SET = 'r9sc.settings';
   const K_CHAR = 'r9sc.character';
 
-  const POSITIONS = ['tl', 'tr', 'bl', 'br', 'bc'];
+  const POSITIONS = ['tl', 'tr', 'bl', 'br', 'bc', 'cc'];
   const SIZES = ['sm', 'md', 'lg'];
   const COLORS = ['white', 'cream', 'orange', 'black'];
   const MINIS = ['star', 'moon', 'paw', 'heart', 'clover', 'none'];
@@ -18,7 +18,7 @@
   };
   const PERSIST_KEYS = ['style', 'variant', 'position', 'size', 'color', 'colorTouched', 'shadow', 'badge', 'seconds', 'ratio', 'mini'];
 
-  const POSITION_LABEL = { tl: '좌상', tr: '우상', bl: '좌하', br: '우하', bc: '중앙하' };
+  const POSITION_LABEL = { tl: '좌상', tr: '우상', bl: '좌하', br: '우하', bc: '중앙하', cc: '정가운데' };
   const SIZE_LABEL = { sm: '작게', md: '중간', lg: '크게' };
   const COLOR_LABEL = { white: '화이트', cream: '크림', orange: '필름 오렌지', black: '블랙' };
 
@@ -625,6 +625,7 @@
     else if (s.position === 'tr') { gx = W - margin - gw; gy = margin; }
     else if (s.position === 'bl') { gx = margin; gy = H - margin - gh; }
     else if (s.position === 'br') { gx = W - margin - gw; gy = H - margin - gh; }
+    else if (s.position === 'cc') { gx = (W - gw) / 2; gy = (H - gh) / 2; }
     else { gx = (W - gw) / 2; gy = H - margin - gh; }
 
     ctx.save();
